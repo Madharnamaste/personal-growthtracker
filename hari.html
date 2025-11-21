@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Personal Growth Tracker — Pro</title>
+
+<!-- Fonts + Chart.js -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+:root{
+  --bg-1: #0f1724; --bg-2:#071022; --card:#0b1220; --muted:#9aa6b2;
+  --accent:#06b6d4; --accent-2:#7c3aed; --glass: rgba(255,255,255,0.03);
+  --success:#10b981; --danger:#ef4444;
+  --surface:#0b1220; --radius:12px;
+  --max-width:1200px;
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* Reset */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background: linear-gradient(180deg,var(--bg-2),var(--bg-1));
+  min-height:100vh;color:#e6eef6;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+
+/* Layout */
+.app{
+  max-width:var(--max-width);
+  margin:26px auto;
+  display:grid;
+  grid-template-columns:240px 1fr;
+  gap:20px;
+  padding:18px;
+}
+
+/* Sidebar */
+.sidebar{
+  position:sticky; top:24px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:var(--radius); padding:18px; height:calc(100vh - 56px);
+}
+.brand{ display:flex; gap:12px; align-items:center; margin-bottom:12px }
+.logo{
+  width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#021; font-size:18px;
+}
+.app-title{ font-weight:700; font-size:16px }
+.small{ font-size:13px; color:var(--muted) }
+
+/* Sidebar nav */
+.nav{ margin-top:18px; display:flex;flex-direction:column; gap:8px }
+.nav button{
+  background:transparent;border:0;padding:10px;border-radius:10px;color:inherit;text-align:left;cursor:pointer;
+}
+.nav button.active{ background:rgba(255,255,255,0.03) }
+
+/* Main */
+.main{ display:flex;flex-direction:column; gap:18px }
+.topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px }
+.search{
+  display:flex; gap:8px; align-items:center; flex:1; max-width:760px;
+  background:var(--glass); padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.03);
+}
+.search input{ background:transparent;border:0;outline:none;color:inherit;font-size:14px;width:100% }
+.controls{ display:flex; gap:8px; align-items:center }
+
+/* Dark toggle (small icon) */
+.icon-btn{ width:36px;height:36px;border-radius:10px;border:0;background:transparent;cursor:pointer; display:inline-flex;align-items:center;justify-content:center}
+.icon-img{ width:20px;height:20px }
+
+/* Dashboard cards */
+.row{ display:flex; gap:16px; align-items:stretch }
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:12px; padding:14px; box-shadow:0 6px 18px rgba(0,0,0,0.45); flex:1;
+}
+.stats{ display:flex; gap:14px; align-items:center }
+.stat{ flex:1; padding:10px; border-radius:10px; background:rgba(255,255,255,0.02) }
+.stat strong{ display:block; font-size:20px; margin-bottom:2px }
+.stat small{ color:var(--muted) }
+
+/* Motivational image (wider) */
+#motivation{
+  display:block; margin:12px auto; width:100%;
+  max-width:820px; height:auto; border-radius:10px; object-fit:cover;
+  box-shadow:0 12px 30px rgba(2,6,23,0.6);
+  transition:transform .35s;
+}
+#motivation:hover{ transform:translateY(-6px) }
+
+/* Goals area */
+.panel{ display:flex; gap:12px; margin-top:6px }
+.left-col{ flex:1; display:flex; flex-direction:column; gap:12px }
+.controls-bar{ display:flex; gap:8px; align-items:center; justify-content:space-between }
+.btn{ background:var(--accent); color:#021; border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600 }
+.btn.ghost{ background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04) }
+
+.form-row{ display:flex; gap:8px; }
+input, select, textarea{ background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.04); padding:8px;border-radius:8px }
+textarea{ min-height:68px }
+
+/* goal list */
+.goal-list{ display:flex; flex-direction:column; gap:10px; margin-top:4px }
+.goal-item{ display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); }
+.goal-meta{ flex:1 }
+.goal-title{ font-weight:700 }
+.goal-desc{ color:var(--muted); font-size:13px; margin-top:6px }
+.goal-actions{ display:flex; gap:8px; align-items:center }
+
+/* progress */
+.progress-wrap{ height:10px; background:rgba(255,255,255,0.03); border-radius:999px; overflow:hidden; margin-top:8px }
+.progress{ height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); width:20% }
+
+/* small pills */
+.pill{ background:rgba(255,255,255,0.03); padding:6px 8px; border-radius:999px; font-size:13px; color:var(--muted) }
+
+/* Footer */
+.footer{ text-align:center; color:var(--muted); font-size:13px; padding:12px }
+
+/* Responsive */
+@media(max-width:1000px){
+  .app{ grid-template-columns:1fr; padding-bottom:40px }
+  .sidebar{ position:relative;height:auto; order:2 }
+  .main{ order:1 }
+  #motivation{ max-width:100% }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">PG</div>
+      <div>
+        <div class="app-title">Growth Tracker Pro</div>
+        <div class="small">Local • Privacy-first</div>
+      </div>
+    </div>
+
+    <div class="nav" role="navigation" aria-label="Main">
+      <button id="navDashboard" class="active">Dashboard</button>
+      <button id="navGoals">Goals</button>
+      <button id="navExport">Export / Import</button>
+      <button id="navSettings">Settings</button>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="small">Quick Actions</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="openAdd">+ New</button>
+        <button class="btn ghost" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="small">About</div>
+      <p class="small" style="margin-top:8px">A professional template to track habits and goals. Data stored locally in your browser.</p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:.8"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input id="searchInput" placeholder="Search goals, tags or description...">
+      </div>
+
+      <div class="controls">
+        <div class="pill" id="statsMini">Total: 0 • Active: 0 • Done: 0</div>
+
+        <button class="icon-btn" id="darkToggle" title="Toggle theme">
+          <img class="icon-img" id="darkIcon" src="https://iC:\Users\Happy\Desktop\Persona\haro.jpg.ibb.co/2y2kGkY/moon.png" alt="theme">
+        </button>
+      </div>
+    </div>
+
+    <!-- MOTIVATIONAL IMAGE (LARGE HORIZONTAL, responsive) -->
+    <img id="motivation" src="bruce-lee-black-yellow-quote-wallpaper-preview.jpg"motivation image">
+
+    <!-- CARDS -->
+    <div class="row">
+      <div class="card" style="flex:1.6">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h3 style="margin-bottom:6px">Overview</h3>
+            <div class="small">Your weekly progress at a glance</div>
+          </div>
+          <div class="pill small" id="lastSync">Local</div>
+        </div>
+
+        <div style="margin-top:12px" class="stats">
+          <div class="stat">
+            <strong id="statTotal">0</strong>
+            <small>Total Goals</small>
+          </div>
+          <div class="stat">
+            <strong id="statActive">0</strong>
+            <small>Active</small>
+          </div>
+          <div class="stat">
+            <strong id="statDone">0</strong>
+            <small>Completed</small>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <canvas id="progressChart" height="80"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><h4 style="margin:0">Add Quick Goal</h4><div class="small">Fast add — count or habit</div></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="form-row">
+            <input id="qTitle" placeholder="Title">
+            <select id="qType" style="width:140px">
+              <option value="count">Count</option>
+              <option value="habit">Habit</option>
+            </select>
+          </div>
+
+          <div style="margin-top:8px">
+            <input id="qTarget" placeholder="Target (number)">
+          </div>
+
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" id="qAdd">Add</button>
+            <button class="btn ghost" id="openManage">Open Goals</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">Filters</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn ghost" id="filterAll">All</button>
+              <button class="btn ghost" id="filterActive">Active</button>
+              <button class="btn ghost" id="filterDone">Completed</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOALS PANEL -->
+    <div class="panel">
+      <div class="left-col card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Your Goals</h3>
+          <div class="small">Manage your progress</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="goal-list" id="goalList"></div>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:320px">
+        <h4 style="margin-top:0">Actions</h4>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <button class="btn" id="exportBtn">Export JSON</button>
+          <input id="importFile" type="file" accept="application/json" hidden>
+          <button class="btn ghost" id="importBtn">Import JSON</button>
+          <button class="btn ghost" id="clearCompleted">Clear Completed</button>
+          <div style="margin-top:10px">
+            <div class="small">How to use</div>
+            <ol style="padding-left:18px;margin:6px 0;color:var(--muted);font-size:13px">
+              <li>Count — increment/decrement steps</li>
+              <li>Habit — toggle daily check for last 7 days</li>
+              <li>Data stored locally, export to backup</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer small">Made with focus • Local-only data</div>
+  </main>
+</div>
+
+<!-- Modal: Add/Edit (simple) -->
+<div id="modal" role="dialog" aria-hidden="true" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);z-index:60">
+  <div style="width:480px;max-width:92%;background:var(--surface);padding:16px;border-radius:12px">
+    <h3 id="modalTitle">Add Goal</h3>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+      <input id="mTitle" placeholder="Title">
+      <textarea id="mDesc" placeholder="Description"></textarea>
+      <div style="display:flex;gap:8px">
+        <select id="mType">
+          <option value="count">Count</option>
+          <option value="habit">Habit</option>
+        </select>
+        <input id="mTarget" placeholder="Target (number)" style="width:120px">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+        <button class="btn ghost" id="modalCancel">Cancel</button>
+        <button class="btn" id="modalSave">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================ DATA + STORAGE ================ */
+const STORAGE_KEY = 'pg_tracker_v1_pro';
+let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+const qs = sel => document.querySelector(sel);
+const qsa = sel => document.querySelectorAll(sel);
+
+/* Elements */
+const statTotal = qs('#statTotal'), statActive = qs('#statActive'), statDone = qs('#statDone');
+const statsMini = qs('#statsMini'), goalList = qs('#goalList');
+const progressChartCtx = qs('#progressChart').getContext('2d');
+const motivationImg = qs('#motivation');
+
+/* Modal */
+const modal = qs('#modal'), modalTitle = qs('#modalTitle');
+const mTitle = qs('#mTitle'), mDesc = qs('#mDesc'), mType = qs('#mType'), mTarget = qs('#mTarget');
+let editingId = null;
+
+/* Chart setup */
+let chart = new Chart(progressChartCtx, {
+  type:'bar',
+  data:{
+    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[{ label:'Completed (%)', data:[0,0,0,0,0,0,0], borderRadius:6 }]
+  },
+  options:{
+    responsive:true,
+    plugins:{ legend:{ display:false }, tooltip:{ mode:'index' } },
+    scales:{ y:{ beginAtZero:true, max:100 } }
+  }
+});
+
+/* Utility */
+function uid(){ return 'g_'+Math.random().toString(36).slice(2,9) }
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); render(); }
+function isDone(g){ if(!g) return false; return (g.type==='habit'? (g.progress >= (g.target||7)) : (g.progress >= (g.target||1))); }
+function lastNDays(n){ const arr=[]; const d=new Date(); for(let i=0;i<n;i++){ const c=new Date(d); c.setDate(d.getDate()-i); arr.push(c.toISOString().slice(0,10)); } return arr; }
+function habitStatusText(g){ const days=lastNDays(7); const done=days.filter(d=>g.habitDays && g.habitDays[d]).length; return ${done} / ${g.target||7} d this wk; }
+
+/* Render */
+function render(filter, search=''){
+  // filter + search
+  let list = db.slice();
+  if(filter==='active') list = list.filter(g=>!isDone(g));
+  else if(filter==='done') list = list.filter(isDone);
+  if(search) list = list.filter(g=> (g.title||'').toLowerCase().includes(search.toLowerCase()) || (g.desc||'').toLowerCase().includes(search.toLowerCase()) );
+
+  // goals UI
+  goalList.innerHTML = '';
+  if(list.length===0){ goalList.innerHTML = '<div class="small">No goals yet. Create one using Add button.</div>'; }
+  list.forEach(g=>{
+    const item = document.createElement('div'); item.className='goal-item';
+    const meta = document.createElement('div'); meta.className='goal-meta';
+    const title = document.createElement('div'); title.className='goal-title'; title.textContent = g.title + (isDone(g)? ' ✓':'');
+    const desc = document.createElement('div'); desc.className='goal-desc'; desc.textContent = g.desc || (g.type==='habit'?'Daily habit':'');
+    meta.append(title, desc);
+
+    // progress bar
+    const pwrap = document.createElement('div'); pwrap.className='progress-wrap';
+    const prog = document.createElement('div'); prog.className='progress';
+    const pct = Math.min(100, Math.round((g.progress/(g.target||1))*100));
+    prog.style.width = pct + '%';
+    pwrap.appendChild(prog);
+    meta.appendChild(pwrap);
+
+    // actions
+    const actions = document.createElement('div'); actions.className='goal-actions';
+
+    if(g.type === 'count'){
+      const inc = createBtn('+1','btn',()=>{ g.progress=(g.progress||0)+1; save(); });
+      const dec = createBtn('-1','btn ghost',()=>{ g.progress=Math.max(0,(g.progress||0)-1); save(); });
+      actions.append(inc,dec);
+    } else {
+      // last 7 toggles
+      const days = lastNDays(7);
+      const box = document.createElement('div'); box.style.display='flex'; box.style.gap='6px';
+      days.forEach(d=>{
+        const b = createBtn(d.slice(5),'btn ghost',()=>{
+          g.habitDays = g.habitDays || {}; g.habitDays[d] = !g.habitDays[d];
+          g.progress = Object.values(g.habitDays).filter(Boolean).length; save();
+        });
+        if(g.habitDays && g.habitDays[d]) b.style.borderColor='var(--success)';
+        box.appendChild(b);
+      });
+      actions.appendChild(box);
+    }
+
+    const edit = createBtn('Edit','btn ghost',()=>openModal('edit', g.id));
+    const del = createBtn('Delete','btn ghost',()=>{ if(confirm('Delete this goal?')){ db = db.filter(x=>x.id!==g.id); save(); }});
+    actions.append(edit,del);
+
+    item.append(meta, actions);
+    goalList.appendChild(item);
+  });
+
+  // stats
+  statTotal.textContent = db.length;
+  statActive.textContent = db.filter(g=>!isDone(g)).length;
+  statDone.textContent = db.filter(isDone).length;
+  statsMini.textContent = Total: ${db.length} • Active: ${db.filter(g=>!isDone(g)).length} • Done: ${db.filter(isDone).length};
+
+  // update chart — simple weekly percent average of habits (demo)
+  updateChart();
+}
+
+/* Buttons helper */
+function createBtn(text, cls, fn){
+  const b = document.createElement('button'); b.className = cls; b.type='button'; b.textContent = text; b.onclick = fn; return b;
+}
+
+/* Add quick */
+qs('#qAdd').onclick = ()=>{
+  const t = qs('#qTitle').value.trim(); if(!t) return alert('Enter title');
+  const type = qs('#qType').value;
+  const target = Number(qs('#qTarget').value) || (type==='habit'?7:10);
+  db.unshift({ id:uid(), title:t, desc:'', type, target, progress:0, created:new Date().toISOString(), habitDays:{} });
+  qs('#qTitle').value=''; qs('#qTarget').value='';
+  save();
+};
+
+/* Modal functions */
+function openModal(mode='add', id=null){
+  modal.style.display='flex'; modal.setAttribute('aria-hidden','false');
+  editingId = null;
+  if(mode==='add'){ modalTitle.textContent='Add Goal'; mTitle.value=''; mDesc.value=''; mType.value='count'; mTarget.value=''; }
+  else {
+    modalTitle.textContent='Edit Goal'; const g = db.find(x=>x.id===id); if(!g) return;
+    editingId = id; mTitle.value=g.title; mDesc.value=g.desc||''; mType.value=g.type; mTarget.value=g.target||'';
+  }
+}
+qs('#openAdd').onclick = ()=> openModal('add');
+qs('#modalCancel').onclick = ()=> { modal.style.display='none'; modal.setAttribute('aria-hidden','true'); editingId=null; };
+qs('#modalSave').onclick = ()=>{
+  const title = mTitle.value.trim(); if(!title) return alert('Please enter title');
+  const type = mType.value; const target = Number(mTarget.value) || (type==='habit'?7:10); const desc = mDesc.value.trim();
+  if(editingId){
+    const g = db.find(x=>x.id===editingId); if(!g) return;
+    g.title = title; g.desc = desc; g.type = type; g.target = target;
+  } else {
+    db.unshift({ id:uid(), title, desc, type, target, progress:0, created:new Date().toISOString(), habitDays:{} });
+  }
+  modal.style.display='none'; modal.setAttribute('aria-hidden','true'); editingId=null; save();
+};
+
+/* Export / Import */
+qs('#exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(db,null,2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pg_tracker_export.json'; a.click();
+};
+qs('#importBtn').onclick = ()=> qs('#importFile').click();
+qs('#importFile').onchange = e =>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = ev => {
+    try{ const imported = JSON.parse(ev.target.result); if(Array.isArray(imported)){ db = imported; save(); alert('Imported successfully'); } else alert('Invalid file'); }
+    catch(err){ alert('Import failed: '+err.message); }
+  }; r.readAsText(f);
+};
+
+/* Clear completed */
+qs('#clearCompleted').onclick = ()=>{
+  if(confirm('Remove all completed goals?')){ db = db.filter(g=>!isDone(g)); save(); }
+};
+
+/* Reset all */
+qs('#resetBtn').onclick = ()=>{ if(confirm('Clear all data?')){ db=[]; save(); } };
+
+/* Filters */
+qs('#filterAll').onclick = ()=> render();
+qs('#filterActive').onclick = ()=> render('active');
+qs('#filterDone').onclick = ()=> render('done');
+
+/* Search */
+qs('#searchInput').addEventListener('input', e => render(undefined, e.target.value));
+
+/* Navigation simple */
+qs('#navDashboard').onclick = ()=> { /* placeholder for navigation */ alert('Already on Dashboard'); };
+qs('#openManage').onclick = ()=> window.scrollTo({top:500,behavior:'smooth'});
+
+/* Dark mode toggle + image size tweak (user requested horizontal increase) */
+const darkToggle = qs('#darkToggle'), darkIcon = qs('#darkIcon');
+darkToggle.onclick = ()=>{
+  document.body.classList.toggle('dark');
+  darkIcon.src = document.body.classList.contains('dark') ? 'https://i.ibb.co/hK85Jdt/sun.png' : 'https://i.ibb.co/2y2kGkY/moon.png';
+};
+/* Increase motivation image horizontal size (responsive) */
+motivationImg.style.maxWidth = '960px'; /* increased horizontal max width */
+motivationImg.style.width = '100%';
+motivationImg.style.height = 'auto';
+
+/* Chart update (simple synthetic weekly progress calculation) */
+function updateChart(){
+  // compute % completion per day for habits (demo): avg of habit goals completion on that day
+  const days = lastNDays(7).reverse(); // oldest to newest -> Monday..Sunday approx
+  const values = days.map(day=>{
+    const habitGoals = db.filter(g=>g.type==='habit');
+    if(habitGoals.length===0) return 0;
+    const done = habitGoals.filter(g=> g.habitDays && g.habitDays[day]).length;
+    return Math.round((done / habitGoals.length) * 100);
+  });
+  chart.data.labels = days.map(d=>{ const p=d.slice(5); return p; });
+  chart.data.datasets[0].data = values;
+  chart.update();
+}
+
+/* lastNDays helper used by updateChart */
+function lastNDays(n){ const arr=[]; const d=new Date(); for(let i=0;i<n;i++){ const c=new Date(d); c.setDate(d.getDate()-i); arr.push(c.toISOString().slice(0,10)); } return arr; }
+
+/* Initial demo content if empty (optional) */
+if(db.length===0){
+  db = [
+    { id:uid(), title:'Learn Python basics', desc:'30 exercises', type:'count', target:30, progress:6, created:new Date().toISOString(), habitDays:{} },
+    { id:uid(), title:'Meditation', desc:'Morning 10 mins', type:'habit', target:7, progress:3, created:new Date().toISOString(), habitDays: (function(){ const m={}; const d=lastNDays(7); m[d[0]]=true; m[d[2]]=true; m[d[4]]=true; return m; })() }
+  ];
+  save();
+} else {
+  render();
+}
+
+/* expose debug */
+window._pg = { db, save, render };
+
+</script>
+</body>
+</html>
